@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <!-- Scanmatik and most J2534 drivers are 32-bit DLLs: the process must be x86 to load them -->
+    <PlatformTarget>x86</PlatformTarget>
+    <RuntimeIdentifier>win-x86</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <AssemblyName>ME17Suite</AssemblyName>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2210.55" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Me17.Services\Me17.Services.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\ECU_PROFILE.json" Link="profiles\Bosch_ME17.9.11.1\ECU_PROFILE.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\MEMORY_MAP.json" Link="profiles\Bosch_ME17.9.11.1\MEMORY_MAP.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\profiles\dtc_descriptions.json" Link="profiles\dtc_descriptions.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\plugins\README.md" Link="plugins\README.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\ui\**\*" Link="ui\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

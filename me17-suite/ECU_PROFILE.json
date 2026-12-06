@@ -1,0 +1,301 @@
+{
+  "schemaVersion": 1,
+  "id": "bosch-me17.9.11.1",
+  "displayName": "Bosch ME17.9.11.1",
+  "ecu": {
+    "manufacturer": {
+      "value": "Bosch",
+      "status": "INFERRED",
+      "source": "Project brief — summary of the PCAN captures (raw capture not yet imported into the repository)"
+    },
+    "family": {
+      "value": "ME17.9.11.1",
+      "status": "INFERRED",
+      "source": "Project brief — summary of the PCAN captures (raw capture not yet imported into the repository). Confirm against 1A 91 / 1A 94 responses."
+    },
+    "mcu": {
+      "value": "Infineon TriCore TC1762",
+      "status": "INFERRED",
+      "source": "Project brief — summary of the PCAN captures (raw capture not yet imported into the repository). MCU revision is not readable over KWP2000 in the captures — TEST REQUIRED before memory operations."
+    },
+    "pflashSize": {
+      "value": "0x100000",
+      "status": "INFERRED",
+      "source": "TC1762 = 1 MiB PFLASH (Infineon TC1762 data sheet / user manual (family knowledge, not confirmed on this ECU))"
+    },
+    "dflashSize": {
+      "value": "0x4000",
+      "status": "INFERRED",
+      "source": "TC1762 = 16 KiB DFLASH (Infineon TC1762 data sheet / user manual (family knowledge, not confirmed on this ECU)); expected per brief"
+    },
+    "eepromEmulation": {
+      "value": null,
+      "status": "UNKNOWN",
+      "source": "Whether DFLASH is used for EEPROM emulation is not known"
+    }
+  },
+  "bus": {
+    "bitrate": {
+      "value": 500000,
+      "status": "INFERRED",
+      "source": "Project brief — summary of the PCAN captures (raw capture not yet imported into the repository) (PCAN recorded at 500 kbit/s)"
+    },
+    "frameFormat": {
+      "value": "classic",
+      "status": "INFERRED",
+      "source": "Project brief — summary of the PCAN captures (raw capture not yet imported into the repository)"
+    },
+    "idLength": {
+      "value": 11,
+      "status": "INFERRED",
+      "source": "Project brief — summary of the PCAN captures (raw capture not yet imported into the repository)"
+    },
+    "bitrateChange": {
+      "value": false,
+      "status": "INFERRED",
+      "source": "No bitrate change reported; the capture analyzer checks every capture"
+    }
+  },
+  "kwp2000": {
+    "channel": {
+      "txId": "0x7E0",
+      "rxId": "0x7E8",
+      "status": "INFERRED",
+      "source": "Project brief — summary of the PCAN captures (raw capture not yet imported into the repository)"
+    },
+    "isoTp": {
+      "padding": {
+        "value": null,
+        "status": "UNKNOWN",
+        "source": "Padding byte not given in the brief — set from the capture analyzer (isotp.padding)"
+      },
+      "blockSize": 0,
+      "stMin": 0
+    },
+    "timing": {
+      "p2Ms": 1000,
+      "p2ExtendedMs": 15000,
+      "maxTotalMs": 60000,
+      "interRequestGapMs": 20
+    },
+    "testerPresent": {
+      "name": "Tester Present",
+      "request": "3E",
+      "positive": "7E",
+      "status": "INFERRED",
+      "source": "Project brief — summary of the PCAN captures (raw capture not yet imported into the repository)"
+    },
+    "identification": [
+      {
+        "name": "Serial Number",
+        "request": "1A 8C",
+        "positive": "5A 8C",
+        "decode": "ascii",
+        "status": "INFERRED",
+        "source": "Project brief — summary of the PCAN captures (raw capture not yet imported into the repository)"
+      },
+      {
+        "name": "Hardware Number",
+        "request": "1A 91",
+        "positive": "5A 91",
+        "decode": "ascii",
+        "status": "INFERRED",
+        "source": "Project brief — summary of the PCAN captures (raw capture not yet imported into the repository)"
+      },
+      {
+        "name": "Software Number",
+        "request": "1A 94",
+        "positive": "5A 94",
+        "decode": "ascii",
+        "status": "INFERRED",
+        "source": "Project brief — summary of the PCAN captures (raw capture not yet imported into the repository)"
+      },
+      {
+        "name": "Identification Table",
+        "request": "1A 80",
+        "positive": "5A 80",
+        "decode": "table",
+        "status": "INFERRED",
+        "source": "Project brief — summary of the PCAN captures (raw capture not yet imported into the repository). Record layout UNKNOWN — shown raw + printable runs."
+      },
+      {
+        "name": "CVN",
+        "request": "09 06",
+        "positive": "49 06",
+        "decode": "cvn",
+        "protocol": "obd",
+        "status": "INFERRED",
+        "source": "Project brief — summary of the PCAN captures (raw capture not yet imported into the repository)"
+      },
+      {
+        "name": "VIN",
+        "request": "09 02",
+        "positive": "49 02",
+        "decode": "vin",
+        "protocol": "obd",
+        "status": "TEST REQUIRED",
+        "source": "Standard OBD-II mode 09 PID 02 (read-only). Not present in the captures — TEST REQUIRED."
+      }
+    ],
+    "readDtc": {
+      "name": "Read DTC",
+      "request": "18 00 FF 00",
+      "positive": "58",
+      "status": "INFERRED",
+      "source": "Project brief — summary of the PCAN captures (raw capture not yet imported into the repository)"
+    },
+    "dtcFormat": {
+      "value": "58 N [DTC_hi DTC_lo status]×N",
+      "status": "INFERRED",
+      "source": "ISO 14230-3 ReadDTCByStatus layout; checked against response length on every read"
+    },
+    "clearDtc": {
+      "steps": [
+        {
+          "name": "Diagnostic session 0x90",
+          "request": "10 90",
+          "positive": "50 90",
+          "status": "INFERRED",
+          "source": "Project brief — summary of the PCAN captures (raw capture not yet imported into the repository)"
+        },
+        {
+          "name": "Clear all DTC groups",
+          "request": "14 FF 00",
+          "positive": "54 FF 00",
+          "timeoutMs": 15000,
+          "status": "INFERRED",
+          "source": "Project brief — summary of the PCAN captures (raw capture not yet imported into the repository); NRC 0x78 pending observed, final response ≈ 9.13 s"
+        }
+      ],
+      "observedDurationMs": 9130,
+      "rereadAfterClear": true
+    }
+  },
+  "ccp": {
+    "channel": {
+      "txId": "0x6A0",
+      "rxId": "0x6A1",
+      "status": "INFERRED",
+      "source": "Project brief — summary of the PCAN captures (raw capture not yet imported into the repository) (CRO 0x6A0 → DTO 0x6A1)"
+    },
+    "stationAddress": {
+      "value": null,
+      "status": "UNKNOWN",
+      "source": "Read from the CONNECT CRO in the read capture"
+    },
+    "addressByteOrder": {
+      "value": null,
+      "status": "UNKNOWN",
+      "source": "Inferred by the capture analyzer from SET_MTA continuity; must then be confirmed"
+    },
+    "addressExtension": {
+      "value": null,
+      "status": "UNKNOWN",
+      "source": "From SET_MTA in the read capture"
+    },
+    "uploadMethod": {
+      "value": null,
+      "status": "UNKNOWN",
+      "source": "SET_MTA+UPLOAD vs SHORT_UP — from the read capture"
+    },
+    "seedKeyRequired": {
+      "value": null,
+      "status": "UNKNOWN",
+      "source": "Whether GET_SEED/UNLOCK precede the read — from the read capture"
+    },
+    "seedResource": {
+      "value": null,
+      "status": "UNKNOWN",
+      "source": "GET_SEED resource mask — from the GET_SEED CRO in the read capture, if the read is protected"
+    },
+    "pflashLogicalStart": {
+      "value": null,
+      "status": "UNKNOWN",
+      "source": "Logical CCP address of PFLASH offset 0. NOT assumed equal to the TC1762 physical address."
+    },
+    "dflashLogicalStart": {
+      "value": null,
+      "status": "UNKNOWN",
+      "source": "Not present in any capture"
+    },
+    "timeoutMs": 250
+  },
+  "programming": {
+    "protocol": "kwp",
+    "sequence": [],
+    "securityAccess": {
+      "value": null,
+      "status": "UNKNOWN",
+      "source": "Levels/lengths come from the write capture; the key algorithm is never derived — an authorised key provider plug-in is required"
+    },
+    "requiredTimeDelayMs": {
+      "value": null,
+      "status": "UNKNOWN",
+      "source": "Delay after NRC 0x37 — measured from the write capture"
+    },
+    "transferBlockSize": {
+      "value": null,
+      "status": "UNKNOWN",
+      "source": "From the RequestDownload response in the write capture"
+    },
+    "dataFormatIdentifier": {
+      "value": null,
+      "status": "UNKNOWN",
+      "source": "From RequestDownload in the write capture (compression/encryption)"
+    },
+    "checksum": {
+      "value": null,
+      "status": "UNKNOWN",
+      "source": "ECU checksum / signature handling unknown"
+    },
+    "recoveryProcedure": {
+      "value": null,
+      "status": "UNKNOWN",
+      "source": "No verified recovery (boot mode) procedure"
+    },
+    "minBatteryVolts": 12.5
+  },
+  "operations": {
+    "identify": {
+      "enabled": true,
+      "status": "INFERRED",
+      "reason": "read-only KWP2000 requests from the captures"
+    },
+    "readDtc": {
+      "enabled": true,
+      "status": "INFERRED",
+      "reason": "read-only"
+    },
+    "clearDtc": {
+      "enabled": true,
+      "status": "INFERRED",
+      "reason": "sequence from the capture; confirmation required"
+    },
+    "readFlash": {
+      "enabled": false,
+      "status": "TEST REQUIRED",
+      "reason": "CCP station address, address map and access requirement not yet verified from the raw read capture"
+    },
+    "readDflash": {
+      "enabled": false,
+      "status": "UNKNOWN",
+      "reason": "No DFLASH read in the captures"
+    },
+    "writeFlash": {
+      "enabled": false,
+      "status": "TEST REQUIRED",
+      "reason": "Programming sequence, authentication, memory map, checksum and recovery not verified"
+    },
+    "writeDflash": {
+      "enabled": false,
+      "status": "UNKNOWN",
+      "reason": "No DFLASH write in the captures"
+    }
+  },
+  "simulator": {},
+  "notes": [
+    "KWP2000 is used for diagnostics and programming; CCP for memory upload. Nothing here is UDS.",
+    "No GPT, BSL, external bootloader or bitrate change is assumed — none was reported in the captures.",
+    "Every value becomes VERIFIED only after the raw capture has been imported and the analyzer confirms it (see PROTOCOL_EVIDENCE.md)."
+  ]
+}

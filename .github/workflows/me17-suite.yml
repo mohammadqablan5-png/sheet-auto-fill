@@ -1,0 +1,45 @@
+name: ME17 Suite
+
+# Builds and tests me17-suite on Windows, then publishes the desktop app (x86, self-contained)
+# as a downloadable artifact. Only runs when something under me17-suite/ changes.
+on:
+  workflow_dispatch:
+  push:
+    paths: ["me17-suite/**", ".github/workflows/me17-suite.yml"]
+  pull_request:
+    paths: ["me17-suite/**", ".github/workflows/me17-suite.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: me17-suite
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Build
+        run: dotnet build Me17Suite.sln -c Release
+      - name: Test
+        run: dotnet test tests/Me17.Tests -c Release --no-build --logger "trx;LogFileName=results.trx"
+      - name: Publish desktop app (win-x86)
+        run: dotnet publish src/Me17.App -c Release -r win-x86 --self-contained true -o publish/ME17Suite
+      - name: Publish CLI (win-x86)
+        run: dotnet publish src/Me17.Cli -c Release -r win-x86 --self-contained true -o publish/ME17Suite-cli
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ME17Suite-win-x86
+          path: |
+            me17-suite/publish/ME17Suite
+            me17-suite/publish/ME17Suite-cli
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: me17-suite/tests/Me17.Tests/TestResults

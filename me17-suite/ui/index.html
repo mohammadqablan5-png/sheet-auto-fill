@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ME17 Suite</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ HEADER: identity + connection route + device controls ============ -->
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="8" y="8" width="24" height="24" rx="3" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M12 23 l4-6 4 9 4-12 4 9" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+        <g stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M14 4v4M20 4v4M26 4v4M14 32v4M20 32v4M26 32v4M4 14h4M4 20h4M4 26h4M32 14h4M32 20h4M32 26h4"/>
+        </g>
+      </svg>
+      <div>
+        <h1>ME17 Suite</h1>
+        <div class="sub" id="ecuTitle">Bosch ME17.9.11.1 · Infineon TC1762</div>
+      </div>
+    </div>
+
+    <div class="route" id="route" aria-label="Connection route">
+      <div class="node" id="nodeAdapter"><span class="dot"></span><b>Adapter</b><small id="routeAdapter">not connected</small></div>
+      <div class="wire" id="wire1"><span></span></div>
+      <div class="node" id="nodeBus"><span class="dot"></span><b>CAN</b><small id="routeBus">500 kbit/s · 11-bit</small></div>
+      <div class="wire" id="wire2"><span></span></div>
+      <div class="node" id="nodeEcu"><span class="dot"></span><b>ECU</b><small id="routeEcu">—</small></div>
+    </div>
+
+    <div class="devctl">
+      <select id="deviceSelect" aria-label="Interface"></select>
+      <label class="switch" title="Passive monitoring: listen only, never transmit">
+        <input type="checkbox" id="passive"><span></span>Passive
+      </label>
+      <button class="btn primary" id="btnConnect" data-op="connect">CONNECT</button>
+      <button class="btn" id="btnDisconnect" data-op="disconnect">DISCONNECT</button>
+    </div>
+  </header>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+
+    <!-- ECU passport -->
+    <aside class="rail">
+      <section class="panel passport">
+        <h2>ECU passport</h2>
+        <dl id="passport"></dl>
+        <p class="legend">
+          <span class="badge v">VERIFIED</span><span class="badge i">INFERRED</span>
+          <span class="badge t">TEST REQUIRED</span><span class="badge u">UNKNOWN</span>
+        </p>
+      </section>
+
+      <section class="panel">
+        <h2>Protocol channels</h2>
+        <div class="chan" id="chanKwp"><i class="led"></i><b>KWP2000</b><span class="ids">0x7E0 → 0x7E8</span><span class="badge" data-k="kwp"></span></div>
+        <div class="chan" id="chanCcp"><i class="led"></i><b>CCP</b><span class="ids">0x6A0 → 0x6A1</span><span class="badge" data-k="ccp"></span></div>
+        <div class="chan dim" id="chanUds"><i class="led"></i><b>UDS</b><span class="ids">not used by this ECU</span></div>
+      </section>
+
+      <section class="panel">
+        <h2>Link</h2>
+        <div class="kv"><span>Active protocol</span><b id="kvProto">—</b></div>
+        <div class="kv"><span>CAN bitrate</span><b id="kvBitrate">500 000</b></div>
+        <div class="kv"><span>Bus state</span><b id="kvBus">—</b></div>
+        <div class="kv"><span>Frames RX / TX</span><b id="kvFrames">0 / 0</b></div>
+        <div class="kv"><span>Battery</span><b id="kvBatt">—</b></div>
+        <div class="kv"><span>ECU response</span><b id="kvResp">—</b></div>
+        <div class="kv"><span>Key provider</span><b id="kvKey">none</b></div>
+      </section>
+    </aside>
+
+    <!-- Center -->
+    <section class="center">
+
+      <!-- operation deck -->
+      <div class="deck">
+        <div class="group">
+          <h3>Diagnostics</h3>
+          <div class="tiles">
+            <button class="tile" data-op="identify"><svg><use href="#i-id"/></svg>IDENTIFY</button>
+            <button class="tile" data-op="readDtc"><svg><use href="#i-dtc"/></svg>READ DTC</button>
+            <button class="tile" data-op="clearDtc"><svg><use href="#i-clear"/></svg>CLEAR DTC</button>
+          </div>
+        </div>
+        <div class="group">
+          <h3>Memory</h3>
+          <div class="tiles">
+            <button class="tile" data-op="readFlash"><svg><use href="#i-read"/></svg>READ FLASH</button>
+            <button class="tile danger" data-op="writeFlash"><svg><use href="#i-write"/></svg>WRITE FLASH</button>
+            <button class="tile" data-op="readDflash"><svg><use href="#i-read"/></svg>READ DFLASH</button>
+            <button class="tile danger" data-op="writeDflash"><svg><use href="#i-write"/></svg>WRITE DFLASH</button>
+          </div>
+        </div>
+        <div class="group">
+          <h3>Files</h3>
+          <div class="tiles">
+            <button class="tile" data-op="openBin"><svg><use href="#i-open"/></svg>OPEN BIN</button>
+            <button class="tile" data-op="saveBin"><svg><use href="#i-save"/></svg>SAVE BIN</button>
+            <button class="tile" data-op="verify"><svg><use href="#i-verify"/></svg>VERIFY</button>
+            <button class="tile" data-op="importLog"><svg><use href="#i-log"/></svg>IMPORT LOG</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- operation stage: true-scale memory band + telemetry -->
+      <div class="stage panel">
+        <div class="stage-head">
+          <div>
+            <div class="op-name" id="opName">Ready</div>
+            <div class="op-stage" id="opStage">Select an interface and connect.</div>
+          </div>
+          <div class="metrics">
+            <div><span>Progress</span><b id="mPct">0 %</b></div>
+            <div><span>Transferred</span><b id="mDone">0 B</b></div>
+            <div><span>Remaining</span><b id="mLeft">—</b></div>
+            <div><span>Speed</span><b id="mSpeed">—</b></div>
+            <div><span>Elapsed</span><b id="mTime">0:00</b></div>
+            <button class="btn ghost" id="btnCancel" disabled>Cancel</button>
+          </div>
+        </div>
+        <div class="band-wrap">
+          <div class="band-title"><b id="bandRegion">PFLASH</b> <span id="bandMeta">1 MiB · 0x80000000 physical · sectors at true scale</span></div>
+          <div class="memband" id="memband" role="img" aria-label="Memory coverage by sector"></div>
+          <div class="band-legend">
+            <span><i class="sw ecu"></i>Read from ECU</span><span><i class="sw cap"></i>From capture</span>
+            <span><i class="sw file"></i>From file</span><span><i class="sw ref"></i>Reference fill</span>
+            <span><i class="sw miss"></i>Missing</span><span><i class="sw diff"></i>Differs</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- tabs -->
+      <div class="tabs" role="tablist">
+        <button role="tab" class="on" data-tab="ident">Identification</button>
+        <button role="tab" data-tab="dtc">Trouble codes</button>
+        <button role="tab" data-tab="memory">Memory</button>
+        <button role="tab" data-tab="capture">Capture analysis</button>
+        <button role="tab" data-tab="gates">Safety gates</button>
+        <button role="tab" data-tab="evidence">Evidence</button>
+      </div>
+
+      <div class="tabpanes">
+        <section class="pane on" id="pane-ident">
+          <div class="scroll"><table class="grid" id="identTable">
+            <thead><tr><th>Field</th><th>Value</th><th>Source</th><th>Status</th><th>ms</th></tr></thead>
+            <tbody><tr><td colspan="5" class="empty">Connect and press IDENTIFY. Fields marked PROFILE come from ECU_PROFILE.json, not from the ECU.</td></tr></tbody>
+          </table></div>
+        </section>
+
+        <section class="pane" id="pane-dtc">
+          <div class="pane-bar">
+            <div id="dtcSummary" class="muted">No DTC read yet.</div>
+            <div class="spacer"></div>
+            <button class="btn small" data-dtcsave="txt">Save TXT</button>
+            <button class="btn small" data-dtcsave="csv">CSV</button>
+            <button class="btn small" data-dtcsave="json">JSON</button>
+          </div>
+          <div class="scroll"><table class="grid" id="dtcTable">
+            <thead><tr><th>#</th><th>Code</th><th>Raw</th><th>Status</th><th>Description</th></tr></thead>
+            <tbody></tbody>
+          </table></div>
+          <pre class="raw" id="dtcRaw"></pre>
+        </section>
+
+        <section class="pane" id="pane-memory">
+          <div class="pane-bar">
+            <div id="imgInfo" class="muted">No image loaded.</div>
+            <div class="spacer"></div>
+            <button class="btn small" id="btnRef">Open reference BIN</button>
+            <button class="btn small" id="btnComplete">Complete from reference</button>
+            <button class="btn small" id="btnCompare">Compare</button>
+          </div>
+          <div class="hexbar">
+            <label>Go to <input id="hexGoto" placeholder="0x000000" spellcheck="false"></label>
+            <button class="btn small" id="hexPrev">◀ Page</button>
+            <button class="btn small" id="hexNext">Page ▶</button>
+            <button class="btn small" id="hexNextDiff">Next difference</button>
+            <span class="muted" id="hexWhere"></span>
+          </div>
+          <div class="hex" id="hex"></div>
+          <div class="scroll"><table class="grid compact" id="diffTable"><tbody></tbody></table></div>
+        </section>
+
+        <section class="pane" id="pane-capture">
+          <div class="pane-bar">
+            <div id="capSummary" class="muted">Import a PCAN capture (.trc / .csv / .txt). Every frame is re-analysed from raw bytes; findings accumulate across captures.</div>
+            <div class="spacer"></div>
+            <button class="btn small" id="btnCapReport">Full report</button>
+          </div>
+          <div class="capgrid">
+            <div><h4>Channels</h4><div class="scroll"><table class="grid compact" id="capChannels"><tbody></tbody></table></div>
+                 <h4>Phases</h4><div class="scroll"><table class="grid compact" id="capPhases"><tbody></tbody></table></div></div>
+            <div><h4>Timing</h4><div class="scroll"><table class="grid compact" id="capTiming"><tbody></tbody></table></div>
+                 <h4>Negative / pending responses</h4><div class="scroll"><table class="grid compact" id="capNrc"><tbody></tbody></table></div>
+                 <h4>CCP read</h4><div id="capCcp" class="muted">—</div></div>
+          </div>
+          <h4>Findings</h4>
+          <div class="scroll"><table class="grid compact" id="capFindings"><tbody></tbody></table></div>
+          <h4>Unknown traffic</h4>
+          <div class="scroll"><table class="grid compact" id="capUnknown"><tbody></tbody></table></div>
+        </section>
+
+        <section class="pane" id="pane-gates">
+          <p class="muted">Memory operations unlock only when every check passes. Facts must be VERIFIED — INFERRED is not enough. Authentication is never built in: an authorised key provider plug-in is required.</p>
+          <div class="keyrow">
+            <label for="keySelect">Authorised key provider</label>
+            <select id="keySelect" title="Seed/key provider plug-ins loaded from the plugins folder"></select>
+            <span class="muted" id="keyNote"></span>
+          </div>
+          <div class="gates" id="gates"></div>
+        </section>
+
+        <section class="pane" id="pane-evidence">
+          <div class="pane-bar"><div id="evSummary" class="muted"></div><div class="spacer"></div><button class="btn small" id="btnEvRefresh">Refresh</button></div>
+          <div class="scroll"><table class="grid compact" id="evTable"><thead><tr><th>Key</th><th>Value(s)</th><th>Status</th><th>Sources</th></tr></thead><tbody></tbody></table></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ CONSOLE ============ -->
+  <footer class="console" id="console">
+    <div class="console-bar">
+      <b>Live trace</b>
+      <div class="chips" id="logFilter">
+        <button class="chip on" data-f="all">All</button>
+        <button class="chip" data-f="KWP2000">KWP</button>
+        <button class="chip" data-f="CCP">CCP</button>
+        <button class="chip" data-f="CAN">CAN frames</button>
+        <button class="chip" data-f="warn">Warnings</button>
+      </div>
+      <div class="spacer"></div>
+      <label class="switch small"><input type="checkbox" id="autoscroll" checked><span></span>Follow</label>
+      <button class="btn small" id="btnClearLog">Clear</button>
+      <button class="btn small" id="btnSaveLog">Save log</button>
+    </div>
+    <div class="log" id="log" role="log" aria-live="off"></div>
+  </footer>
+</div>
+
+<!-- modal -->
+<div class="modal" id="modal" hidden>
+  <div class="dialog">
+    <h3 id="modalTitle"></h3>
+    <div id="modalBody"></div>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+<div class="toasts" id="toasts"></div>
+<input type="file" id="filePick" hidden>
+
+<!-- icons -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-id" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M14 10h4M14 14h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-dtc" viewBox="0 0 24 24"><path d="M12 3l9 16H3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4M12 16.5v.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-clear" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-read" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v8M8.5 11.5L12 15l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-write" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 15V7M8.5 10.5L12 7l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-open" viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 3v5h7V3M8 21v-6h8v6" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-verify" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-log" viewBox="0 0 24 24"><path d="M3 12h3l2-6 4 12 3-9 2 3h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+</svg>
+
+<script src="js/bridge.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
