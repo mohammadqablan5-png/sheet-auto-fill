@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "mcu": "Infineon TC1762",
+  "regions": [
+    {
+      "name": "PFLASH",
+      "kind": "pflash",
+      "physicalStart": "0x80000000",
+      "size": "0x100000",
+      "aliases": [
+        "0xA0000000 (non-cached segment 10)"
+      ],
+      "status": "INFERRED",
+      "source": "Infineon TC1762 data sheet / user manual (family knowledge, not confirmed on this ECU)",
+      "writable": false,
+      "sectors": [
+        {
+          "index": 0,
+          "offset": "0x0",
+          "size": "0x4000",
+          "label": "PF0 16K",
+          "status": "INFERRED"
+        },
+        {
+          "index": 1,
+          "offset": "0x4000",
+          "size": "0x4000",
+          "label": "PF1 16K",
+          "status": "INFERRED"
+        },
+        {
+          "index": 2,
+          "offset": "0x8000",
+          "size": "0x4000",
+          "label": "PF2 16K",
+          "status": "INFERRED"
+        },
+        {
+          "index": 3,
+          "offset": "0xc000",
+          "size": "0x4000",
+          "label": "PF3 16K",
+          "status": "INFERRED"
+        },
+        {
+          "index": 4,
+          "offset": "0x10000",
+          "size": "0x4000",
+          "label": "PF4 16K",
+          "status": "INFERRED"
+        },
+        {
+          "index": 5,
+          "offset": "0x14000",
+          "size": "0x4000",
+          "label": "PF5 16K",
+          "status": "INFERRED"
+        },
+        {
+          "index": 6,
+          "offset": "0x18000",
+          "size": "0x4000",
+          "label": "PF6 16K",
+          "status": "INFERRED"
+        },
+        {
+          "index": 7,
+          "offset": "0x1c000",
+          "size": "0x4000",
+          "label": "PF7 16K",
+          "status": "INFERRED"
+        },
+        {
+          "index": 8,
+          "offset": "0x20000",
+          "size": "0x20000",
+          "label": "PF8 128K",
+          "status": "INFERRED"
+        },
+        {
+          "index": 9,
+          "offset": "0x40000",
+          "size": "0x40000",
+          "label": "PF9 256K",
+          "status": "INFERRED"
+        },
+        {
+          "index": 10,
+          "offset": "0x80000",
+          "size": "0x80000",
+          "label": "PF10 512K",
+          "status": "INFERRED"
+        }
+      ],
+      "notes": "Sector layout 8\u00d716K + 128K + 256K + 512K is the TC1762 family layout \u2014 TEST REQUIRED on this ECU. Bosch boot/application/calibration partitioning is UNKNOWN."
+    },
+    {
+      "name": "DFLASH",
+      "kind": "dflash",
+      "physicalStart": "0xAFE00000",
+      "size": "0x4000",
+      "aliases": [],
+      "status": "INFERRED",
+      "source": "Infineon TC1762 data sheet / user manual (family knowledge, not confirmed on this ECU)",
+      "writable": false,
+      "sectors": [
+        {
+          "index": 0,
+          "offset": "0x0",
+          "size": "0x2000",
+          "label": "DF0 8K",
+          "status": "INFERRED"
+        },
+        {
+          "index": 1,
+          "offset": "0x2000",
+          "size": "0x2000",
+          "label": "DF1 8K",
+          "status": "INFERRED"
+        }
+      ],
+      "notes": "Two 8 KiB banks (family layout) \u2014 TEST REQUIRED."
+    },
+    {
+      "name": "EEPROM_EMULATION",
+      "kind": "eeprom",
+      "physicalStart": null,
+      "size": null,
+      "status": "UNKNOWN",
+      "source": "Not confirmed",
+      "writable": false,
+      "sectors": []
+    },
+    {
+      "name": "LDRAM",
+      "kind": "ram",
+      "physicalStart": "0xD0000000",
+      "size": null,
+      "status": "UNKNOWN",
+      "source": "Infineon TC1762 data sheet / user manual (family knowledge, not confirmed on this ECU) (segment start only; size TEST REQUIRED)",
+      "writable": false,
+      "sectors": []
+    },
+    {
+      "name": "SPRAM",
+      "kind": "ram",
+      "physicalStart": "0xC0000000",
+      "size": null,
+      "status": "UNKNOWN",
+      "source": "Infineon TC1762 data sheet / user manual (family knowledge, not confirmed on this ECU) (segment start only; size TEST REQUIRED)",
+      "writable": false,
+      "sectors": []
+    },
+    {
+      "name": "BROM",
+      "kind": "rom",
+      "physicalStart": "0xAFFFC000",
+      "size": "0x4000",
+      "status": "INFERRED",
+      "source": "Infineon TC1762 data sheet / user manual (family knowledge, not confirmed on this ECU)",
+      "writable": false,
+      "sectors": []
+    }
+  ],
+  "logicalMappings": [],
+  "notes": [
+    "physicalStart = TC1762 bus address. Protocol (logical) addresses used by CCP SET_MTA or KWP RequestDownload are listed in logicalMappings and are never assumed to equal physical addresses.",
+    "A logicalMappings entry only unlocks operations when its status is VERIFIED.",
+    "Entry format: {protocol: 'ccp-read'|'kwp-download', region, logicalStart, fileOffset, length, status, source}."
+  ]
+}

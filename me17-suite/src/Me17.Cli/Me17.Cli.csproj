@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>me17</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Me17.Services\Me17.Services.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\ECU_PROFILE.json" Link="profiles\Bosch_ME17.9.11.1\ECU_PROFILE.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\MEMORY_MAP.json" Link="profiles\Bosch_ME17.9.11.1\MEMORY_MAP.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\profiles\dtc_descriptions.json" Link="profiles\dtc_descriptions.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\ui\**\*" Link="ui\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
